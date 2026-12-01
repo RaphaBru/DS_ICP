@@ -1,0 +1,32 @@
+# Internet Computer local deployment files
+.icp/
+.dfx/
+
+# Motoko dependencies
+.mops/
+
+# Generated backend bindings
+**/declarations/
+frontend/src/bindings/
+
+# Node.js dependencies
+**/node_modules/
+
+# Compiled output
+**/dist/
+**/target/
+*.wasm
+*.wasm.gz
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# macOS files
+.DS_Store
+__MACOSX/
+._*
+
+# Examples submodule
+examples/
