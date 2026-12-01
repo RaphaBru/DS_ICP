@@ -11,6 +11,7 @@ type Certifier = variant {
 type Block = record {
     index : nat;
     owner : principal;
+    ownershipDate : int;
     timestamp : int;
     transferType : TransferType;
     certifier : Certifier;
@@ -27,18 +28,53 @@ type Artwork = record {
     history : vec Block;
 };
 
-service : {
+type ArtworkWithNames = record {
+    artwork : Artwork;
+    ownerNames : vec opt text;
+};
+
+type Result = variant {
+    ok : nat;
+    err : text;
+};
+
+type ResultUnit = variant {
+    ok;
+    err : text;
+};
+
+type ResultArtworkWithNames = variant {
+    ok : ArtworkWithNames;
+    err : text;
+};
+
+service : (initCertifier : principal) -> {
     registerArtwork : (
         title : text,
         artist : text,
         year : nat,
         description : text,
-        owner : principal
-    ) -> (nat);
+        owner : principal,
+        ownershipDate : int
+    ) -> (Result);
 
-    transferOwnership : (artworkId : nat, newOwner : principal) -> (bool);
+    certifyTransfer : (
+        artworkId : nat,
+        newOwner : principal,
+        ownershipDate : int
+    ) -> (Result);
 
-    verifyChain : (artworkId : nat) -> (bool) query;
+    registerName : (user : principal, name : text) -> (ResultUnit);
+
+    getArtworkWithNames : (artworkId : nat) -> (ResultArtworkWithNames) query;
 
     getArtworks : () -> (vec Artwork) query;
+
+    getArtwork : (artworkId : nat) -> (opt Artwork) query;
+
+    getMyCollection : () -> (vec Artwork) query;
+
+    verifyChain : (artworkId : nat) -> (Result) query;
+
+    whoAmI : () -> (record { caller : principal; isCertifier : bool }) query;
 }

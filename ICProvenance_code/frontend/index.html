@@ -13,37 +13,51 @@
       pre {
         white-space: pre-wrap;
       }
+      .note {
+        color: #666;
+        font-size: 0.9em;
+      }
     </style>
   </head>
 
   <body>
     <h1>Welcome to ICProvenance</h1>
+    <p class="note">
+      Calling as: <span id="whoami">…</span><br>
+      Only the certifier can register artworks and certify transfers. This page
+      still calls anonymously, so those calls are rejected until the user picker
+      is added. Use <code>scripts/seed.sh</code> or the CLI with
+      <code>--identity certifier</code> to add data.
+    </p>
 
     <h2>Get Artworks</h2>
     <button id="getArtworks">Get Artworks</button>
 
     <hr>
 
-    <h2>Register Artwork</h2>
+    <h2>Register Artwork (certifier only)</h2>
     <input id="title" placeholder="Title">
     <input id="artist" placeholder="Artist">
     <input id="year" placeholder="Year" type="number">
     <input id="description" placeholder="Description">
     <input id="owner" placeholder="Owner Principal">
+    <label>Ownership date <input id="ownershipDate" type="date"></label>
     <button id="registerArtwork">Register Artwork</button>
 
     <hr>
 
-    <h2>Transfer Ownership</h2>
+    <h2>Certify Transfer (certifier only)</h2>
     <input id="transferId" placeholder="Artwork ID" type="number">
     <input id="newOwner" placeholder="New Owner Principal">
-    <button id="transferOwnership">Transfer Ownership</button>
+    <label>Ownership date <input id="transferDate" type="date"></label>
+    <button id="certifyTransfer">Certify Transfer</button>
 
     <hr>
 
     <h2>Verify Chain</h2>
     <input id="verifyId" placeholder="Artwork ID" type="number">
-    <button id="verifyChain">Verify Chain</button>
+    <button id="verifyChain">Verify on the backend</button>
+    <button id="verifyInBrowser">Verify in the browser</button>
 
     <hr>
 
@@ -52,51 +66,78 @@
 
     <script type="module">
       import { backend } from './src/actor.js';
+      import { verifyChain } from './src/verifyChain.js';
       import { Principal } from '@icp-sdk/core/principal';
 
-      // Display backend results
+      // Display backend results. Results from updates and verifyChain are
+      // { __kind__: "ok", ok } or { __kind__: "err", err }.
       function showResult(result) {
-        document.getElementById('result').innerText =
-          JSON.stringify(result, (key, value) =>
-            typeof value === 'bigint' ? value.toString() : value, 2);
+        let text;
+        if (result && result.__kind__ === 'ok') text = `OK: ${result.ok}`;
+        else if (result && result.__kind__ === 'err') text = `Error: ${result.err}`;
+        else text = JSON.stringify(result, (key, value) =>
+          typeof value === 'bigint' ? value.toString() : value, 2);
+        document.getElementById('result').innerText = text;
       }
 
+      // Date input ("YYYY-MM-DD") -> nanoseconds since 1970; today if left empty
+      function dateToNs(inputId) {
+        const value = document.getElementById(inputId).value;
+        const ms = value ? Date.parse(value) : Date.now();
+        return BigInt(ms) * 1_000_000n;
+      }
+
+      // Run a handler and show errors (e.g. an invalid principal) instead of failing silently
+      function onClick(id, handler) {
+        document.getElementById(id).onclick = async () => {
+          try {
+            showResult(await handler());
+          } catch (e) {
+            document.getElementById('result').innerText = `Error: ${e.message}`;
+          }
+        };
+      }
+
+      // Show which principal this page calls with
+      backend.whoAmI().then(({ caller, isCertifier }) => {
+        document.getElementById('whoami').innerText =
+          `${caller.toText()}${isCertifier ? ' (certifier)' : ''}`;
+      });
+
       // Get artworks
-      document.getElementById('getArtworks').onclick = async () => {
-        showResult(await backend.getArtworks());
-      };
+      onClick('getArtworks', () => backend.getArtworks());
 
       // Register artwork
-      document.getElementById('registerArtwork').onclick = async () => {
-        const title = document.getElementById('title').value;
-        const artist = document.getElementById('artist').value;
-        const year = BigInt(document.getElementById('year').value);
-        const description = document.getElementById('description').value;
-        const owner = Principal.fromText(
-          document.getElementById('owner').value
-        );
+      onClick('registerArtwork', () => backend.registerArtwork(
+        document.getElementById('title').value,
+        document.getElementById('artist').value,
+        BigInt(document.getElementById('year').value),
+        document.getElementById('description').value,
+        Principal.fromText(document.getElementById('owner').value),
+        dateToNs('ownershipDate'),
+      ));
 
-        showResult(await backend.registerArtwork(
-          title, artist, year, description, owner
-        ));
-      };
+      // Certify a transfer that happened outside the platform
+      onClick('certifyTransfer', () => backend.certifyTransfer(
+        BigInt(document.getElementById('transferId').value),
+        Principal.fromText(document.getElementById('newOwner').value),
+        dateToNs('transferDate'),
+      ));
 
-      // Transfer ownership
-      document.getElementById('transferOwnership').onclick = async () => {
-        const id = BigInt(document.getElementById('transferId').value);
-        const newOwner = Principal.fromText(
-          document.getElementById('newOwner').value
-        );
+      // Verify chain on the backend
+      onClick('verifyChain', () =>
+        backend.verifyChain(BigInt(document.getElementById('verifyId').value)));
 
-        showResult(await backend.transferOwnership(id, newOwner));
-      };
-
-      // Verify chain
-      document.getElementById('verifyChain').onclick = async () => {
+      // Verify chain in the browser by recomputing every hash here
+      onClick('verifyInBrowser', async () => {
         const id = BigInt(document.getElementById('verifyId').value);
-
-        showResult(await backend.verifyChain(id));
-      };
+        const artwork = await backend.getArtwork(id);
+        if (artwork === null) return { __kind__: 'err', err: `Artwork ${id} not found` };
+        const check = await verifyChain(artwork);
+        return check.ok
+          ? { __kind__: 'ok', ok: `${check.blocks} blocks verified in the browser` }
+          : { __kind__: 'err', err: `Block ${check.blockIndex}: ${check.reason}` };
+      });
     </script>
   </body>
 </html>
