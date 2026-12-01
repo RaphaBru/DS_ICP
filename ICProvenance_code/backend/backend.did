@@ -1,4 +1,44 @@
+type TransferType = variant {
+    certification;
+    auction;
+};
+
+type Certifier = variant {
+    human : principal;
+    platform;
+};
+
+type Block = record {
+    index : nat;
+    owner : principal;
+    timestamp : int;
+    transferType : TransferType;
+    certifier : Certifier;
+    previousHash : text;
+    hash : text;
+};
+
+type Artwork = record {
+    id : nat;
+    title : text;
+    artist : text;
+    year : nat;
+    description : text;
+    history : vec Block;
+};
+
 service : {
-  greet: (name: text) -> (text) query;
-  setGreeting: (prefix: text) -> ();
+    registerArtwork : (
+        title : text,
+        artist : text,
+        year : nat,
+        description : text,
+        owner : principal
+    ) -> (nat);
+
+    transferOwnership : (artworkId : nat, newOwner : principal) -> (bool);
+
+    verifyChain : (artworkId : nat) -> (bool) query;
+
+    getArtworks : () -> (vec Artwork) query;
 }

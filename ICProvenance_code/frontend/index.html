@@ -1,45 +1,102 @@
 <!doctype html>
 <html>
   <head>
-    <title>Hello World</title>
+    <title>ICProvenance</title>
     <style>
       body {
         padding: 10px 60px;
         font-family: sans-serif;
-        font-size: 1.5rem;
       }
-      #greeting {
-        margin: 10px auto;
-        padding: 10px 60px;
-        border: 1px solid #222;
+      input {
+        margin: 5px;
       }
-      #greeting:empty {
-        display: none;
+      pre {
+        white-space: pre-wrap;
       }
     </style>
-    <script type="module">
-      // Import the backend actor
-      import { backend } from './src/actor.js';
-      // Add an event listener to the form
-      document.querySelector('form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        // Get the name from the input field
-        const name = document.getElementById('name').value.toString();
-        // Calling the method "greet" on the backend actor with the name
-        const greeting = await backend.greet(name);
-        // Display the greeting returned by the backend actor
-        document.getElementById('greeting').innerText = greeting;
-      });
-    </script>
   </head>
+
   <body>
-    <main>
-      <form>
-        <label for="name">Enter your name: &nbsp;</label>
-        <input id="name" alt="Name" type="text" />
-        <button type="submit">Click Me!</button>
-      </form>
-      <section id="greeting"></section>
-    </main>
+    <h1>Welcome to ICProvenance</h1>
+
+    <h2>Get Artworks</h2>
+    <button id="getArtworks">Get Artworks</button>
+
+    <hr>
+
+    <h2>Register Artwork</h2>
+    <input id="title" placeholder="Title">
+    <input id="artist" placeholder="Artist">
+    <input id="year" placeholder="Year" type="number">
+    <input id="description" placeholder="Description">
+    <input id="owner" placeholder="Owner Principal">
+    <button id="registerArtwork">Register Artwork</button>
+
+    <hr>
+
+    <h2>Transfer Ownership</h2>
+    <input id="transferId" placeholder="Artwork ID" type="number">
+    <input id="newOwner" placeholder="New Owner Principal">
+    <button id="transferOwnership">Transfer Ownership</button>
+
+    <hr>
+
+    <h2>Verify Chain</h2>
+    <input id="verifyId" placeholder="Artwork ID" type="number">
+    <button id="verifyChain">Verify Chain</button>
+
+    <hr>
+
+    <h2>Result</h2>
+    <pre id="result"></pre>
+
+    <script type="module">
+      import { backend } from './src/actor.js';
+      import { Principal } from '@icp-sdk/core/principal';
+
+      // Display backend results
+      function showResult(result) {
+        document.getElementById('result').innerText =
+          JSON.stringify(result, (key, value) =>
+            typeof value === 'bigint' ? value.toString() : value, 2);
+      }
+
+      // Get artworks
+      document.getElementById('getArtworks').onclick = async () => {
+        showResult(await backend.getArtworks());
+      };
+
+      // Register artwork
+      document.getElementById('registerArtwork').onclick = async () => {
+        const title = document.getElementById('title').value;
+        const artist = document.getElementById('artist').value;
+        const year = BigInt(document.getElementById('year').value);
+        const description = document.getElementById('description').value;
+        const owner = Principal.fromText(
+          document.getElementById('owner').value
+        );
+
+        showResult(await backend.registerArtwork(
+          title, artist, year, description, owner
+        ));
+      };
+
+      // Transfer ownership
+      document.getElementById('transferOwnership').onclick = async () => {
+        const id = BigInt(document.getElementById('transferId').value);
+        const newOwner = Principal.fromText(
+          document.getElementById('newOwner').value
+        );
+
+        showResult(await backend.transferOwnership(id, newOwner));
+      };
+
+      // Verify chain
+      document.getElementById('verifyChain').onclick = async () => {
+        const id = BigInt(document.getElementById('verifyId').value);
+
+        showResult(await backend.verifyChain(id));
+      };
+    </script>
   </body>
 </html>
