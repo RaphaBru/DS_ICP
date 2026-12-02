@@ -1,0 +1,162 @@
+[
+  {
+    "title": "Sunflowers",
+    "artist": "Vincent van Gogh",
+    "year": 1888,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/SunflowersbyvanGogh2.jpg/500px-SunflowersbyvanGogh2.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:SunflowersbyvanGogh2.jpg"
+  },
+  {
+    "title": "The Great Wave",
+    "artist": "Katsushika Hokusai",
+    "year": 1831,
+    "description": "Woodblock print",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/GreatWave.jpg/500px-GreatWave.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:GreatWave.jpg"
+  },
+  {
+    "title": "Mona Lisa",
+    "artist": "Leonardo da Vinci",
+    "year": 1503,
+    "description": "Oil on poplar panel",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/500px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg"
+  },
+  {
+    "title": "Impression, Sunrise",
+    "artist": "Claude Monet",
+    "year": 1872,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/500px-Monet_-_Impression%2C_Sunrise.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression%2C_Sunrise.jpg"
+  },
+  {
+    "title": "The Birth of Venus",
+    "artist": "Sandro Botticelli",
+    "year": 1485,
+    "description": "Tempera on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Birth_of_Venus_Botticelli.jpg/500px-Birth_of_Venus_Botticelli.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Birth_of_Venus_Botticelli.jpg"
+  },
+  {
+    "title": "The Last Supper",
+    "artist": "Leonardo da Vinci",
+    "year": 1498,
+    "description": "Mural painting",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/The-last-supper-leonardo-da-vinci.jpg/500px-The-last-supper-leonardo-da-vinci.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:The-last-supper-leonardo-da-vinci.jpg"
+  },
+  {
+    "title": "The Swing",
+    "artist": "Jean-Honore Fragonard",
+    "year": 1767,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Fragonard_-_swing.jpg/500px-Fragonard_-_swing.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Fragonard_-_swing.jpg"
+  },
+  {
+    "title": "The Starry Night",
+    "artist": "Vincent van Gogh",
+    "year": 1889,
+    "description": "Oil on canvas",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/960px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+  },
+  {
+    "title": "Guernica",
+    "artist": "Pablo Picasso",
+    "year": 1937,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/en/7/74/PicassoGuernica.jpg",
+    "imageSource": "https://en.wikipedia.org/wiki/File:PicassoGuernica.jpg"
+  },
+  {
+    "title": "Girl with a Pearl Earring",
+    "artist": "Johannes Vermeer",
+    "year": 1665,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/500px-1665_Girl_with_a_Pearl_Earring.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg"
+  },
+  {
+    "title": "The Night Watch",
+    "artist": "Rembrandt",
+    "year": 1642,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/The_Night_Watch.jpg/500px-The_Night_Watch.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:The_Night_Watch.jpg"
+  },
+  {
+    "title": "Les Demoiselles d'Avignon",
+    "artist": "Pablo Picasso",
+    "year": 1907,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/en/thumb/4/4c/Les_Demoiselles_d%27Avignon.jpg/500px-Les_Demoiselles_d%27Avignon.jpg",
+    "imageSource": "https://en.wikipedia.org/wiki/File:Les_Demoiselles_d%27Avignon.jpg"
+  },
+  {
+    "title": "The Garden of Earthly Delights",
+    "artist": "Hieronymus Bosch",
+    "year": 1500,
+    "description": "Oil on oak panels",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/The_Garden_of_Earthly_Delights_by_Hieronymus_Bosch.jpg/500px-The_Garden_of_Earthly_Delights_by_Hieronymus_Bosch.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:The_Garden_of_Earthly_Delights_by_Hieronymus_Bosch.jpg"
+  },
+  {
+    "title": "Water Lilies",
+    "artist": "Claude Monet",
+    "year": 1916,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Monet_Water_Lilies_1916.jpg/500px-Monet_Water_Lilies_1916.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Monet_Water_Lilies_1916.jpg"
+  },
+  {
+    "title": "The Kiss",
+    "artist": "Gustav Klimt",
+    "year": 1908,
+    "description": "Oil and gold leaf on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Klimt_-_The_Kiss.jpg/500px-Klimt_-_The_Kiss.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Klimt_-_The_Kiss.jpg"
+  },
+  {
+    "title": "The Persistence of Memory",
+    "artist": "Salvador Dali",
+    "year": 1931,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/en/d/dd/The_Persistence_of_Memory.jpg",
+    "imageSource": "https://en.wikipedia.org/wiki/File:The_Persistence_of_Memory.jpg"
+  },
+  {
+    "title": "The Scream",
+    "artist": "Edvard Munch",
+    "year": 1893,
+    "description": "Tempera and crayon on cardboard",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Edvard_Munch_-_The_Scream.jpg/500px-Edvard_Munch_-_The_Scream.jpg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Scream.jpg"
+  },
+  {
+    "title": "American Gothic",
+    "artist": "Grant Wood",
+    "year": 1930,
+    "description": "Oil on beaverboard",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Grant_Wood_-_American_Gothic.jpeg/500px-Grant_Wood_-_American_Gothic.jpeg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Grant_Wood_-_American_Gothic.jpeg"
+  },
+  {
+    "title": "The Son of Man",
+    "artist": "Rene Magritte",
+    "year": 1964,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/en/e/e5/Magritte_TheSonOfMan.jpg",
+    "imageSource": "https://en.wikipedia.org/wiki/File:Magritte_TheSonOfMan.jpg"
+  },
+  {
+    "title": "Wanderer above the Sea of Fog",
+    "artist": "Caspar David Friedrich",
+    "year": 1818,
+    "description": "Oil on canvas",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg/500px-Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg"
+  }
+]
