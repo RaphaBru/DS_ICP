@@ -30,3 +30,6 @@ __MACOSX/
 
 # Examples submodule
 examples/
+
+# Local demo identities
+frontend/public/identities/

@@ -21,62 +21,177 @@
   </head>
 
   <body>
-    <h1>Welcome to ICProvenance</h1>
-    <p class="note">
-      Calling as: <span id="whoami">…</span><br>
-      Only the certifier can register artworks and certify transfers. This page
-      still calls anonymously, so those calls are rejected until the user picker
-      is added. Use <code>scripts/seed.sh</code> or the CLI with
-      <code>--identity certifier</code> to add data.
-    </p>
+    <!-- Landing page for selecting a local demo identity -->
+    <div id="landing">
+      <h1>Welcome to ICProvenance</h1>
+      <p>Select your user:</p>
 
-    <h2>Get Artworks</h2>
-    <button id="getArtworks">Get Artworks</button>
+      <button id="user1">User 1</button>
+      <button id="user2">User 2</button>
+      <button id="user3">User 3</button>
+      <button id="certifier">Certifier</button>
 
-    <hr>
+      <p id="loginError"></p>
+    </div>
 
-    <h2>Register Artwork (certifier only)</h2>
-    <input id="title" placeholder="Title">
-    <input id="artist" placeholder="Artist">
-    <input id="year" placeholder="Year" type="number">
-    <input id="description" placeholder="Description">
-    <input id="owner" placeholder="Owner Principal">
-    <label>Ownership date <input id="ownershipDate" type="date"></label>
-    <button id="registerArtwork">Register Artwork</button>
+    <!-- Main frontend, hidden until a user is selected -->
+    <div id="main" hidden>
+      <h1>Welcome to ICProvenance</h1>
+      <button id="switchUser">Switch user</button>
 
-    <hr>
+      <p class="note">
+        Calling as: <span id="whoami">…</span><br>
+        Only the certifier can register artworks, certify transfers,
+        register names and retrieve registered owner names.
+      </p>
 
-    <h2>Certify Transfer (certifier only)</h2>
-    <input id="transferId" placeholder="Artwork ID" type="number">
-    <input id="newOwner" placeholder="New Owner Principal">
-    <label>Ownership date <input id="transferDate" type="date"></label>
-    <button id="certifyTransfer">Certify Transfer</button>
+      <hr>
 
-    <hr>
+      <h2>Current Frontend</h2>
+      <p>
+        This frontend prototype is a placeholder that showcases the available
+        backend functions. The outputs are displayed in the <b>Result</b> section
+        at the bottom of the page.
+      </p>
 
-    <h2>Verify Chain</h2>
-    <input id="verifyId" placeholder="Artwork ID" type="number">
-    <button id="verifyChain">Verify on the backend</button>
-    <button id="verifyInBrowser">Verify in the browser</button>
+      <hr>
 
-    <hr>
+      <h2>Who Am I?</h2>
+      <p>Returns the current user's principal and whether they are the certifier.</p>
+      <button id="whoAmI">Who Am I?</button>
 
-    <h2>Result</h2>
-    <pre id="result"></pre>
+      <hr>
+
+      <h2>Get Artworks</h2>
+      <p>
+        Retrieve all registered artworks or only those currently owned
+        by the selected user, including their ownership histories.
+      </p>
+      <button id="getArtworks">Get Artworks</button>
+      <button id="getMyCollection">Get My Collection</button>
+
+      <hr>
+
+      <h2>Register Artwork (certifier only)</h2>
+      <p>
+        Registers a new artwork in the ledger and creates its first
+        ownership block.
+      </p>
+      <input id="title" placeholder="Title">
+      <input id="artist" placeholder="Artist">
+      <input id="year" placeholder="Year" type="number">
+      <input id="description" placeholder="Description">
+      <input id="owner" placeholder="Owner Principal">
+      <label>Ownership date <input id="ownershipDate" type="date"></label>
+      <button id="registerArtwork">Register Artwork</button>
+
+      <hr>
+
+      <h2>Certify Transfer (certifier only)</h2>
+      <p>
+        Records an ownership transfer that occurred outside the platform
+        by adding a new block to the artwork's provenance chain.
+      </p>
+      <input id="transferId" placeholder="Artwork ID" type="number">
+      <input id="newOwner" placeholder="New Owner Principal">
+      <label>Ownership date <input id="transferDate" type="date"></label>
+      <button id="certifyTransfer">Certify Transfer</button>
+
+      <hr>
+
+      <h2>Register Name (certifier only)</h2>
+      <p>
+        Registers or updates the name associated with a user's principal.
+        Registered names are only accessible to the certifier through the backend.
+      </p>
+      <input id="namePrincipal" placeholder="User Principal">
+      <input id="userName" placeholder="Name">
+      <button id="registerName">Register Name</button>
+
+      <hr>
+
+      <h2>Get Artwork With Names (certifier only)</h2>
+      <p>
+        Retrieves a specific artwork and its complete ownership history,
+        including the registered names of its current and previous owners.
+      </p>
+      <input id="artworkWithNamesId" placeholder="Artwork ID" type="number">
+      <button id="getArtworkWithNames">Get Artwork With Names</button>
+
+      <hr>
+
+      <h2>Verify Chain</h2>
+      <p>
+        Verifies the integrity of an artwork's provenance chain by
+        recalculating its block hashes and checking the links between blocks.
+        Verification can be performed on the backend or independently
+        in the browser.
+      </p>
+      <input id="verifyId" placeholder="Artwork ID" type="number">
+      <button id="verifyChain">Verify on the backend</button>
+      <button id="verifyInBrowser">Verify in the browser</button>
+
+      <hr>
+
+      <h2>Result</h2>
+      <pre id="result"></pre>
+    </div>
 
     <script type="module">
-      import { backend } from './src/actor.js';
+      import { createBackend } from './src/actor.js';
+      import { Secp256k1KeyIdentity } from '@icp-sdk/core/identity/secp256k1';
       import { verifyChain } from './src/verifyChain.js';
       import { Principal } from '@icp-sdk/core/principal';
 
-      // Display backend results. Results from updates and verifyChain are
-      // { __kind__: "ok", ok } or { __kind__: "err", err }.
+      // Backend connection of the currently selected user
+      let backend;
+
+      // Load a demo identity and connect to the backend.
+      // PEM files are generated by setup-identities.sh for local use only.
+      async function selectUser(user) {
+        try {
+          const response = await fetch(`/identities/${user}.pem`);
+          if (!response.ok) throw new Error('Identity file not found');
+
+          // Reconstruct the identity from its private key
+          const pem = await response.text();
+          const identity = Secp256k1KeyIdentity.fromPem(pem);
+          backend = createBackend(identity);
+
+          // Display the selected user and open the main frontend
+          document.getElementById('whoami').innerText = user;
+          document.getElementById('landing').hidden = true;
+          document.getElementById('main').hidden = false;
+          document.getElementById('loginError').innerText = '';
+        } catch (e) {
+          document.getElementById('loginError').innerText = e.message;
+        }
+      }
+
+      // Connect each button to its corresponding identity
+      for (const user of ['user1', 'user2', 'user3', 'certifier']) {
+        document.getElementById(user).onclick = () => selectUser(user);
+      }
+
+      // Reload the page to return to the landing page and clear the current user
+      document.getElementById('switchUser').onclick = () => {
+        window.location.reload();
+      };
+
+      // Format backend results, including objects and BigInt values
       function showResult(result) {
         let text;
-        if (result && result.__kind__ === 'ok') text = `OK: ${result.ok}`;
-        else if (result && result.__kind__ === 'err') text = `Error: ${result.err}`;
-        else text = JSON.stringify(result, (key, value) =>
-          typeof value === 'bigint' ? value.toString() : value, 2);
+        if (result && result.__kind__ === 'err') {
+          text = `Error: ${result.err}`;
+        } else {
+          const value = result && result.__kind__ === 'ok' ? result.ok : result;
+          text = JSON.stringify(value, (key, value) =>
+            typeof value === 'bigint' ? value.toString() : value, 2);
+
+          if (result && result.__kind__ === 'ok') {
+            text = `OK: ${text ?? ''}`;
+          }
+        }
         document.getElementById('result').innerText = text;
       }
 
@@ -98,14 +213,14 @@
         };
       }
 
-      // Show which principal this page calls with
-      backend.whoAmI().then(({ caller, isCertifier }) => {
-        document.getElementById('whoami').innerText =
-          `${caller.toText()}${isCertifier ? ' (certifier)' : ''}`;
-      });
+      // Get the caller's principal and certifier status
+      onClick('whoAmI', () => backend.whoAmI());
 
       // Get artworks
       onClick('getArtworks', () => backend.getArtworks());
+
+      // Get artworks currently owned by the selected user
+      onClick('getMyCollection', () => backend.getMyCollection());
 
       // Register artwork
       onClick('registerArtwork', () => backend.registerArtwork(
@@ -122,6 +237,17 @@
         BigInt(document.getElementById('transferId').value),
         Principal.fromText(document.getElementById('newOwner').value),
         dateToNs('transferDate'),
+      ));
+
+      // Register or update the name associated with a principal
+      onClick('registerName', () => backend.registerName(
+        Principal.fromText(document.getElementById('namePrincipal').value),
+        document.getElementById('userName').value,
+      ));
+
+      // Get an artwork's provenance including registered owner names
+      onClick('getArtworkWithNames', () => backend.getArtworkWithNames(
+        BigInt(document.getElementById('artworkWithNamesId').value),
       ));
 
       // Verify chain on the backend

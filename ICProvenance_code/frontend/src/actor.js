@@ -16,9 +16,17 @@ if (!canisterId) {
   );
 }
 
-export const backend = createActor(canisterId, {
-  agentOptions: {
-    host: window.location.origin,
-    rootKey: canisterEnv?.IC_ROOT_KEY,
-  },
-});
+// Create a backend connection using the supplied identity.
+// If no identity is supplied, calls are anonymous.
+export function createBackend(identity) {
+  return createActor(canisterId, {
+    agentOptions: {
+      host: window.location.origin,
+      rootKey: canisterEnv?.IC_ROOT_KEY,
+      identity: identity,
+    },
+  });
+}
+
+// Default anonymous backend connection
+export const backend = createBackend();

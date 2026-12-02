@@ -3,7 +3,7 @@ canisters:
     recipe:
       type: "@dfinity/motoko@v5.0.0"
     # The certifier's principal. Fill it in with: ./scripts/set-certifier.sh
-    init_args: "(principal \"fwdmc-iwpfc-kyoyj-5h2zk-wiw32-x55f3-k5jdr-oflcw-zolkv-zqacz-mqe\")"
+    init_args: "(principal \"ter2u-rajoa-tw5uh-z4fxm-yxn4f-amuot-pe3j3-rer7x-sy3vn-i3akd-xae\")"
 
   - name: frontend
     recipe:

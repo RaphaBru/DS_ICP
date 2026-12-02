@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Writes your local "certifier" identity's principal into icp.yaml, so the
-# backend is deployed with it as the certifier. Run once from ICProvenance_code.
-# If the team shares the same certifier.pem, everyone gets the same principal.
+
+# Configures the backend's certifier by writing the principal of the local
+# "certifier" identity into icp.yaml.
+# Run after setup-identities.sh and before deploying the canisters.
+# Each team member uses their own local certifier identity.
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
