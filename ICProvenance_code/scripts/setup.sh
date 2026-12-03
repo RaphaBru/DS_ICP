@@ -11,4 +11,5 @@ cd "$(dirname "$0")/.."
 ./scripts/set-certifier.sh
 icp network start -d
 icp deploy
+./scripts/link-canisters.sh
 ./scripts/seed.sh

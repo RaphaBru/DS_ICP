@@ -133,8 +133,7 @@ persistent actor class Backend(initCertifier : Principal) {
         }
     };
 
-    // For the auction code (same canister): record a finished sale.
-    // The compiler warns that this is unused until the auction code calls it.
+    // Record a finished auction sale. Only transferByAuction calls this.
     func recordAuctionSale(artworkId : Nat, winner : Principal) : Result<Nat> {
         appendBlock(artworkId, winner, Time.now(), #auctionSale)
     };
@@ -172,7 +171,7 @@ persistent actor class Backend(initCertifier : Principal) {
     public shared ({ caller }) func certifyTransfer(artworkId : Nat, newOwner : Principal, ownershipDate : Int) : async Result<Nat> {
         if (not isCertifier(caller)) return #err("Only the certifier can certify transfers");
         if (Principal.isAnonymous(newOwner)) return #err("The new owner cannot be the anonymous principal");
-        // TODO (with the auction code): reject if this artwork is currently up for auction.
+        if (Map.containsKey(locks, Nat.compare, artworkId)) return #err("This artwork is up for auction; transfers are blocked until the auction ends");
         appendBlock(artworkId, newOwner, ownershipDate, #certifiedBy caller)
     };
 
@@ -234,6 +233,78 @@ persistent actor class Backend(initCertifier : Principal) {
                 #ok(artwork.history.size())
             };
         }
+    };
+
+    // Auction integration
+    // The separate Auction canister is the only caller allowed to lock, transfer or
+    // unlock an artwork. Ownership is always checked against this canister's own data,
+    // not taken from the caller. No method below contains an await, so each one runs
+    // atomically: no other message can run in the middle of it.
+
+    var auctionCanister : ?Principal = null;
+    let locks = Map.empty<Nat, Nat>(); // artworkId -> ID of the auction holding the lock
+    let auctionSales = Map.empty<Nat, Nat>(); // auctionId -> index of the block its sale created
+
+    func isAuctionCanister(p : Principal) : Bool { auctionCanister == ?p };
+
+    // Link the Auction canister. Controller only, and only once (scripts/link-canisters.sh).
+    public shared ({ caller }) func setAuctionCanister(p : Principal) : async Result<()> {
+        if (not Principal.isController(caller)) return #err("Only a controller can set the auction canister");
+        if (auctionCanister != null) return #err("The auction canister is already set");
+        auctionCanister := ?p;
+        #ok(())
+    };
+
+    // Reserve an artwork for one auction. Repeating the same call is harmless.
+    public shared ({ caller }) func lock(artworkId : Nat, auctionId : Nat, seller : Principal) : async Result<()> {
+        if (not isAuctionCanister(caller)) return #err("Only the auction canister can lock artworks");
+        let ?artwork = Map.get(artworks, Nat.compare, artworkId) else return #err("Artwork " # Nat.toText(artworkId) # " not found");
+        if (currentOwner(artwork) != ?seller) return #err("Only the current owner can auction this artwork");
+        switch (Map.get(locks, Nat.compare, artworkId)) {
+            case (?holder) if (holder != auctionId) return #err("This artwork is already up for auction");
+            case null {};
+        };
+        Map.add(locks, Nat.compare, artworkId, auctionId);
+        #ok(())
+    };
+
+    // Release the lock if this auction holds it. Idempotent: a repeated call changes nothing.
+    public shared ({ caller }) func unlock(artworkId : Nat, auctionId : Nat) : async Result<()> {
+        if (not isAuctionCanister(caller)) return #err("Only the auction canister can unlock artworks");
+        if (Map.get(locks, Nat.compare, artworkId) == ?auctionId) Map.remove(locks, Nat.compare, artworkId);
+        #ok(())
+    };
+
+    // Give the artwork to the auction's winner and release the lock.
+    // Idempotent: the Auction canister retries until it gets an answer, so a repeated
+    // call returns the block created the first time and appends nothing.
+    public shared ({ caller }) func transferByAuction(artworkId : Nat, auctionId : Nat, winner : Principal) : async Result<Nat> {
+        if (not isAuctionCanister(caller)) return #err("Only the auction canister can record auction sales");
+        switch (Map.get(auctionSales, Nat.compare, auctionId)) {
+            case (?index) return #ok(index);
+            case null {};
+        };
+        if (Map.get(locks, Nat.compare, artworkId) != ?auctionId) return #err("Auction " # Nat.toText(auctionId) # " does not hold the lock on artwork " # Nat.toText(artworkId));
+        switch (recordAuctionSale(artworkId, winner)) {
+            case (#err e) #err(e);
+            case (#ok index) {
+                Map.add(auctionSales, Nat.compare, auctionId, index);
+                Map.remove(locks, Nat.compare, artworkId);
+                #ok(index)
+            };
+        }
+    };
+
+    // Can this principal bid? Only users the certifier has registered a name for, and not the certifier.
+    public query func isEligibleBidder(p : Principal) : async Bool {
+        Map.containsKey(names, Principal.compare, p) and not isCertifier(p)
+    };
+
+    public query func getCertifier() : async Principal { certifier };
+
+    // ID of the auction currently holding the artwork's lock, if any
+    public query func getLock(artworkId : Nat) : async ?Nat {
+        Map.get(locks, Nat.compare, artworkId)
     };
 
     // Which principal is calling, and is it the certifier?

@@ -77,4 +77,13 @@ service : (initCertifier : principal) -> {
     verifyChain : (artworkId : nat) -> (Result) query;
 
     whoAmI : () -> (record { caller : principal; isCertifier : bool }) query;
+
+    setAuctionCanister : (auction : principal) -> (ResultUnit);
+    lock : (artworkId : nat, auctionId : nat, seller : principal) -> (ResultUnit);
+    unlock : (artworkId : nat, auctionId : nat) -> (ResultUnit);
+    transferByAuction : (artworkId : nat, auctionId : nat, winner : principal) -> (Result);
+    isEligibleBidder : (user : principal) -> (bool) query;
+    getCertifier : () -> (principal) query;
+    getLock : (artworkId : nat) -> (opt nat) query;
+
 }

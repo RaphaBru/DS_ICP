@@ -13,3 +13,7 @@ canisters:
         build:
           - npm install --prefix frontend
           - npm run build --prefix frontend
+
+  - name: auction
+    recipe:
+      type: "@dfinity/motoko@v5.0.0"
