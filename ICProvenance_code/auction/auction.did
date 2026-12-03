@@ -1,0 +1,83 @@
+type State = variant {
+    active;
+    settling;
+    settled;
+    unsold;
+    cancelled;
+};
+
+type Bid = record {
+    index : nat;
+    bidderId : text;
+    amount : nat;
+    timestamp : int;
+    previousHash : text;
+    hash : text;
+};
+
+type AuctionView = record {
+    id : nat;
+    artworkId : nat;
+    seller : principal;
+    reserve : nat;
+    minIncrement : nat;
+    extension : int;
+    startTime : int;
+    endTime : int;
+    highestBid : opt nat;
+    leaderId : opt text;
+    bidCount : nat;
+    bidLogHead : text;
+    state : State;
+    blockIndex : opt nat;
+};
+
+type Result = variant {
+    ok : nat;
+    err : text;
+};
+
+type ResultUnit = variant {
+    ok;
+    err : text;
+};
+
+type ResultState = variant {
+    ok : State;
+    err : text;
+};
+
+type ResultBidders = variant {
+    ok : vec record { text; principal };
+    err : text;
+};
+
+service : {
+    configure : (backend : principal) -> (ResultUnit);
+
+    createAuction : (
+        artworkId : nat,
+        reserve : nat,
+        minIncrement : nat,
+        durationSec : nat,
+        extensionSec : nat
+    ) -> (Result);
+
+    placeBid : (auctionId : nat, amount : nat) -> (ResultUnit);
+
+    cancelAuction : (auctionId : nat) -> (ResultUnit);
+
+    settle : (auctionId : nat) -> (ResultState);
+
+    getAuction : (auctionId : nat) -> (opt AuctionView) query;
+
+    listAuctions : () -> (vec AuctionView) query;
+
+    getBids : (auctionId : nat) -> (vec Bid) query;
+
+    myBidderId : (auctionId : nat) -> (opt text) query;
+
+    verifyBidLog : (auctionId : nat) -> (Result) query;
+
+    revealBidders : (auctionId : nat) -> (ResultBidders) query;
+}
