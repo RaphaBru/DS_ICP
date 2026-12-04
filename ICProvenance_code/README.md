@@ -87,6 +87,28 @@ icp network stop
 There is no need to run the full setup again if the existing deployment
 and demo data are preserved.
 
+## Frontend
+
+Open http://frontend.local.localhost:8000/ after deploying (Chrome or Firefox; Safari
+sometimes fails on `.localhost` subdomains). The frontend is plain JavaScript modules
+built with Vite, with no framework:
+
+| Page | Route | What it does |
+|---|---|---|
+| Collection | `#/` | All artworks, with search and an "at auction" filter |
+| Artwork | `#/artwork/<id>` | Details, the provenance timeline, chain verification in the browser or on the canister, and an auction form for the owner |
+| My works | `#/collection` | The signed-in user's artworks and their auctions |
+| Auctions | `#/auctions` | Live and ended auctions, refreshed every few seconds |
+| Auction | `#/auction/<id>` | Live price and countdown, bidding, withdraw and settle, the hash-chained bid log with verification, and bidder reveal for the certifier |
+| Certifier desk | `#/certifier` | Register artworks, certify transfers, register names (certifier only) |
+
+Code layout (`frontend/src`): `main.js` (router and top bar), `session.js` (demo identities and
+canister connections), `components.js` (cards, owner display, images), `ui.js` (templating and
+formatting), `views/*.js` (one file per page), `styles.css`. Artwork images come from
+`public/artworks.json`, matched by title and artist.
+
+For hot reload while working on the frontend, run `npm run dev` in `frontend/` (needs the canisters deployed).
+
 ## User selection
 
 The frontend provides a landing page with four selectable demo identities:

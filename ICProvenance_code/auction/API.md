@@ -13,7 +13,7 @@ icp deploy
 ./test-auction.sh             # optional, ~3 min
 ```
 
-Frontend wiring that is still missing (bindings, dev cookie, UI section) is described in `auction/HANDOFF.md`.
+The frontend uses this API in `frontend/src/views/auction.js` and `auctions.js`.
 
 ## Rules in one paragraph
 

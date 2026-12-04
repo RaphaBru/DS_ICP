@@ -2,15 +2,20 @@ import { defineConfig } from "vite";
 import { icpBindgen } from "@icp-sdk/bindgen/plugins/vite";
 import { execSync } from "child_process";
 
-export default defineConfig(({ command }) => {
-  const plugins = [
-    icpBindgen({
-      didFile: "../backend/backend.did",
-      outDir: "./src/bindings",
-    }),
-  ];
+// Canisters the frontend talks to. Each gets generated bindings in src/bindings
+// and, in dev mode, a PUBLIC_CANISTER_ID entry in the ic_env cookie.
+const CANISTERS = ["backend", "auction"];
 
-  // If we're only building this is enough
+export default defineConfig(({ command }) => {
+  const plugins = CANISTERS.map((name) =>
+    icpBindgen({
+      didFile: `../${name}/${name}.did`,
+      outDir: "./src/bindings",
+    })
+  );
+
+  // If we're only building this is enough: in production the asset canister
+  // sets the ic_env cookie itself.
   if (command !== "serve") {
     return { plugins };
   }
@@ -18,7 +23,6 @@ export default defineConfig(({ command }) => {
   // If we're running the local npm dev server, we're going to look up the
   // local network's root key and the relevant canister ids.
   const environment = process.env.ICP_ENVIRONMENT || "local";
-  const CANISTER_NAME = "backend";
 
   const networkStatus = JSON.parse(
     execSync(`icp network status -e ${environment} --json`, {
@@ -28,28 +32,29 @@ export default defineConfig(({ command }) => {
   const rootKey = networkStatus.root_key;
   const proxyTarget = networkStatus.api_url;
 
-  // Backend must be deployed before starting dev server
-  let canisterId;
-  try {
-    canisterId = execSync(
-      `icp canister status ${CANISTER_NAME} -e ${environment} -i`,
-      { encoding: "utf-8" }
-    ).trim();
-  } catch {
-    console.error(`
-     Backend canister "${CANISTER_NAME}" not found in environment "${environment}"
+  // The canisters must be deployed before starting the dev server
+  const ids = CANISTERS.map((name) => {
+    try {
+      const id = execSync(`icp canister status ${name} -e ${environment} -i`, {
+        encoding: "utf-8",
+      }).trim();
+      return `PUBLIC_CANISTER_ID:${name}=${id}`;
+    } catch {
+      console.error(`
+     Canister "${name}" not found in environment "${environment}"
 
-     Before running the dev server, deploy the backend canister:
+     Before running the dev server, deploy the canisters:
 
-       icp deploy ${CANISTER_NAME} -e ${environment}
+       icp deploy -e ${environment}
     `);
-    process.exit(1);
-  }
+      process.exit(1);
+    }
+  });
 
   const server = {
     headers: {
       "Set-Cookie": `ic_env=${encodeURIComponent(
-        `PUBLIC_CANISTER_ID:${CANISTER_NAME}=${canisterId}&ic_root_key=${rootKey}`
+        `${ids.join("&")}&ic_root_key=${rootKey}`
       )}; SameSite=Lax;`,
     },
     proxy: {

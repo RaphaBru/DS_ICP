@@ -2,7 +2,7 @@ import { safeGetCanisterEnv } from "@icp-sdk/core/agent/canister-env";
 import { createActor } from "./bindings/auction";
 
 // Connection to the Auction canister, built the same way as actor.js.
-// Needs the auction bindings and PUBLIC_CANISTER_ID:auction (see AUCTION_HANDOFF.md).
+// Needs the auction bindings and PUBLIC_CANISTER_ID:auction (see vite.config.js).
 const canisterEnv = safeGetCanisterEnv();
 const canisterId = canisterEnv?.["PUBLIC_CANISTER_ID:auction"];
 
