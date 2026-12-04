@@ -103,9 +103,15 @@ built with Vite, with no framework:
 | Certifier desk | `#/certifier` | Register artworks, certify transfers, register names (certifier only) |
 
 Code layout (`frontend/src`): `main.js` (router and top bar), `session.js` (demo identities and
-canister connections), `components.js` (cards, owner display, images), `ui.js` (templating and
+canister connections, one shared agent per user), `identity.js` (a small secp256k1 identity for the
+demo PEM files), `components.js` (cards, owner display, images), `ui.js` (templating and
 formatting), `views/*.js` (one file per page), `styles.css`. Artwork images come from
 `public/artworks.json`, matched by title and artist.
+
+Performance notes: libraries are built into a separate `vendor` file, and `public/_headers` lets
+browsers cache everything under `/assets` for a year (file names change with their content).
+Polling pauses while the tab is hidden, and the auction page fetches the bid log only when the
+bid count changes.
 
 For hot reload while working on the frontend, run `npm run dev` in `frontend/` (needs the canisters deployed).
 

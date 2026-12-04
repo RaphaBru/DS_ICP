@@ -1,27 +1,39 @@
-import { html, render, countdown } from '../ui.js';
+import { html, render, countdown, every } from '../ui.js';
 import { session } from '../session.js';
 import { auctionCard, isLive, emptyState } from '../components.js';
 
 const REFRESH_MS = 5000;
 
+// What a redraw depends on: if this string is unchanged, the list on screen is current.
+const signatureOf = (auctions) =>
+  auctions.map((a) => `${a.id}:${a.state}:${a.bidCount}:${a.highestBid ?? ''}:${a.endTime}`).join(',');
+
 // All auctions: live ones first, then the finished ones. Refreshes itself.
 export async function auctionsView(el) {
   let tab = 'live';
-  let artById = new Map();
+  let auctions = [];
+  let shownSignature = '';
+  const artById = new Map();
 
+  // Artworks only supply titles and images, so they are fetched once and again
+  // only when an auction refers to one this page has not seen yet.
   const load = async () => {
-    const [auctions, artworks] = await Promise.all([
+    const [list, artworks] = await Promise.all([
       session.auction.listAuctions(),
-      session.backend.getArtworks(),
+      artById.size ? null : session.backend.getArtworks(),
     ]);
-    artById = new Map(artworks.map((a) => [String(a.id), a]));
-    return auctions.sort((a, b) => Number(b.id - a.id));
+    let all = artworks;
+    if (!all && list.some((a) => !artById.has(String(a.artworkId)))) all = await session.backend.getArtworks();
+    for (const art of all ?? []) artById.set(String(art.id), art);
+    auctions = list.sort((a, b) => Number(b.id - a.id));
   };
 
-  const draw = (auctions) => {
+  const draw = () => {
+    shownSignature = signatureOf(auctions);
     const live = auctions.filter(isLive);
     const ended = auctions.filter((a) => !isLive(a));
     const shown = tab === 'live' ? live : ended;
+    const canSell = session.principal && !session.isCertifier;
     render(el, html`
       <section class="page-head">
         <p class="eyebrow">Marketplace</p>
@@ -37,37 +49,41 @@ export async function auctionsView(el) {
           <button type="button" data-tab="live" aria-pressed="${tab === 'live'}">Live <span class="count">${live.length}</span></button>
           <button type="button" data-tab="ended" aria-pressed="${tab === 'ended'}">Ended <span class="count">${ended.length}</span></button>
         </div>
-        ${session.principal && !session.isCertifier && html`<a class="btn btn-ghost" href="#/collection">Sell one of your works</a>`}
+        ${canSell && html`<a class="btn btn-ghost" href="#/collection">Sell one of your works</a>`}
       </div>
 
       ${shown.length
         ? html`<div class="grid">${shown.map((a) => auctionCard(a, artById.get(String(a.artworkId))))}</div>`
         : tab === 'live'
           ? emptyState('No live auctions', 'When an owner puts a work up for sale, it shows up here.',
-            session.principal && !session.isCertifier ? html`<a class="btn" href="#/collection">Sell one of your works</a>` : '')
+            canSell ? html`<a class="btn" href="#/collection">Sell one of your works</a>` : '')
           : emptyState('No finished auctions yet', 'Sold, unsold and withdrawn auctions are listed here.')}
     `);
-    for (const b of el.querySelectorAll('[data-tab]')) {
-      b.onclick = () => { tab = b.dataset.tab; draw(auctions); };
-    }
   };
 
-  let auctions = await load();
-  draw(auctions);
+  // One listener for the tabs, which survives redraws
+  el.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-tab]');
+    if (!button || button.dataset.tab === tab) return;
+    tab = button.dataset.tab;
+    draw();
+  });
 
-  // Countdowns tick every second; the list itself refreshes every few seconds.
+  await load();
+  draw();
+
+  // Countdowns tick every second; the list is re-fetched every few seconds
+  // and redrawn only when something changed.
   const tick = setInterval(() => {
     for (const span of el.querySelectorAll('[data-countdown]')) {
       const left = countdown(BigInt(span.dataset.countdown));
       span.textContent = left ? `ends in ${left}` : 'closing';
     }
   }, 1000);
-  const refresh = setInterval(async () => {
-    try {
-      auctions = await load();
-      if (el.isConnected) draw(auctions);
-    } catch { /* keep showing the last list */ }
-  }, REFRESH_MS);
+  const stopRefresh = every(REFRESH_MS, async () => {
+    await load();
+    if (el.isConnected && signatureOf(auctions) !== shownSignature) draw();
+  });
 
-  return () => { clearInterval(tick); clearInterval(refresh); };
+  return () => { clearInterval(tick); stopRefresh(); };
 }

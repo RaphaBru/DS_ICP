@@ -4,18 +4,17 @@ import { icons } from './icons.js';
 
 // --- Artwork images (public/artworks.json, matched by title and artist) ----
 
-let catalog = [];
+const catalog = new Map(); // "title|artist" -> image metadata
 
 export async function loadCatalog() {
   try {
     const response = await fetch('/artworks.json');
-    catalog = response.ok ? await response.json() : [];
-  } catch {
-    catalog = [];
-  }
+    if (!response.ok) return;
+    for (const m of await response.json()) catalog.set(`${m.title}|${m.artist}`, m);
+  } catch { /* no images: placeholders everywhere */ }
 }
 
-const metaFor = (art) => catalog.find((m) => m.title === art.title && m.artist === art.artist);
+const metaFor = (art) => catalog.get(`${art.title}|${art.artist}`);
 
 function initials(title) {
   return title.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('') || title[0];
@@ -25,8 +24,9 @@ export function artImage(art, { eager = false } = {}) {
   const meta = metaFor(art);
   const placeholder = html`<div class="placeholder" aria-hidden="true"><span>${initials(art.title)}</span></div>`;
   if (!meta?.imageUrl) return placeholder;
-  return html`<img src="${meta.imageUrl}" alt="${art.title} by ${art.artist}" loading="${eager ? 'eager' : 'lazy'}"
-    referrerpolicy="no-referrer" data-fallback="${initials(art.title)}">`;
+  // The detail image is the largest element on its page: fetch it first.
+  return html`<img src="${meta.imageUrl}" alt="${art.title} by ${art.artist}" decoding="async"
+    ${eager ? html`fetchpriority="high"` : html`loading="lazy"`} referrerpolicy="no-referrer" data-fallback="${initials(art.title)}">`;
 }
 
 export function imageCredit(art) {
@@ -129,6 +129,25 @@ export function auctionCard(a, art) {
     </div>
   </a>`;
 }
+
+// Shows the result of a chain or bid-log check in `status` and marks each row of
+// `rows` (elements with data-index) as verified or broken.
+export function showVerdict(status, rows, ok, message, failedIndex) {
+  status.hidden = false;
+  status.className = `verify-status ${ok ? 'is-ok' : 'is-bad'}`;
+  status.innerHTML = String(html`${ok ? icons.check : icons.cross}<span>${message}</span>`);
+  for (const row of rows) {
+    const i = Number(row.dataset.index);
+    row.classList.toggle('is-verified', ok || (failedIndex !== undefined && i < failedIndex));
+    row.classList.toggle('is-broken', !ok && i === failedIndex);
+  }
+}
+
+// The block or bid number in a canister error such as "Block 3: ...", if any.
+export const failedIndexIn = (message, word) => {
+  const n = Number(message.match(new RegExp(`${word} (\\d+)`))?.[1]);
+  return Number.isNaN(n) ? undefined : n;
+};
 
 export function emptyState(title, body, action = '') {
   return html`<div class="empty"><h3>${title}</h3><p>${body}</p>${action}</div>`;

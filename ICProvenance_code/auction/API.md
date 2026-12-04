@@ -85,8 +85,11 @@ Notes:
 Connection: `frontend/src/auctionActor.js`.
 
 ```js
+import { createAgent, createBackend } from './src/actor.js';
 import { createAuctionActor } from './src/auctionActor.js';
-const auction = createAuctionActor(identity);   // same identity as createBackend(identity)
+const agent = createAgent(identity);            // one agent per user, shared by both canisters
+const backend = createBackend(agent);
+const auction = createAuctionActor(agent);
 ```
 
 How the generated bindings map Candid to JS:

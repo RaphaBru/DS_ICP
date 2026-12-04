@@ -93,6 +93,27 @@ export function dateInputToNs(value) {
 
 export const todayInput = () => new Date().toISOString().slice(0, 10);
 
+// --- Timers ----------------------------------------------------------------
+
+// Runs `fn` every `ms` while the tab is visible. A hidden tab makes no calls;
+// coming back runs `fn` at once so the page catches up. Calls never overlap.
+// Returns a function that stops it.
+export function every(ms, fn) {
+  let running = false;
+  const tick = async () => {
+    if (document.hidden || running) return;
+    running = true;
+    try { await fn(); } catch { /* keep the last state on screen */ } finally { running = false; }
+  };
+  const timer = setInterval(tick, ms);
+  const onVisible = () => { if (!document.hidden) tick(); };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
+}
+
 // --- Feedback --------------------------------------------------------------
 
 export function toast(message, kind = 'info') {

@@ -1,6 +1,6 @@
 import { html, render, unwrap, run, toast, lot, fmtDate, fmtDateTime, shortHash, chf, countdown } from '../ui.js';
 import { session } from '../session.js';
-import { artImage, imageCredit, who, currentOwner, isLive, statePill, priceLine, emptyState } from '../components.js';
+import { artImage, imageCredit, who, currentOwner, isLive, statePill, priceLine, emptyState, showVerdict, failedIndexIn } from '../components.js';
 import { verifyChain } from '../verifyChain.js';
 import { icons } from '../icons.js';
 
@@ -23,11 +23,13 @@ const EXTENSIONS = [
 // One artwork: its details, its provenance chain and what the visitor can do with it.
 export async function artworkView(el, idParam) {
   const id = BigInt(idParam);
-  const [art, auctions, named] = await Promise.all([
-    session.backend.getArtwork(id),
+  // The certifier's call returns the artwork too, so one call covers both.
+  const [found, auctions] = await Promise.all([
+    session.isCertifier ? session.backend.getArtworkWithNames(id) : session.backend.getArtwork(id),
     session.auction.listAuctions(),
-    session.isCertifier ? session.backend.getArtworkWithNames(id) : null,
   ]);
+  const named = session.isCertifier && found.__kind__ === 'ok' ? found.ok : null;
+  const art = session.isCertifier ? named?.artwork : found;
 
   if (!art) {
     render(el, emptyState(`${lot(id)} does not exist`, 'No artwork with this ID is registered on the ledger.',
@@ -35,7 +37,7 @@ export async function artworkView(el, idParam) {
     return;
   }
 
-  const names = named?.__kind__ === 'ok' ? named.ok.ownerNames : null;
+  const names = named?.ownerNames ?? null;
   const mine = auctions.filter((a) => a.artworkId === id).sort((a, b) => Number(b.id - a.id));
   const live = mine.find(isLive);
   // Which auction produced which block, to link auction sales to their auction
@@ -104,30 +106,20 @@ export async function artworkView(el, idParam) {
 
   // --- Verification ---
   const status = el.querySelector('#verifyStatus');
-  const showVerdict = (ok, message, failedIndex) => {
-    status.hidden = false;
-    status.className = `verify-status ${ok ? 'is-ok' : 'is-bad'}`;
-    render(status, html`${ok ? icons.check : icons.cross}<span>${message}</span>`);
-    el.querySelectorAll('.block').forEach((li, i) => {
-      li.classList.toggle('is-verified', ok || (failedIndex !== undefined && i < failedIndex));
-      li.classList.toggle('is-broken', !ok && i === failedIndex);
-    });
-  };
+  const verdict = (ok, message, failedIndex) =>
+    showVerdict(status, el.querySelectorAll('.block'), ok, message, failedIndex);
 
   el.querySelector('#verifyBrowser').onclick = (e) => run(e.currentTarget, 'Checking…', async () => {
-    const fresh = await session.backend.getArtwork(id);
+    const fresh = await session.backend.getArtwork(id); // re-download: check what the canister serves now
     const check = await verifyChain(fresh);
-    if (check.ok) showVerdict(true, `All ${check.blocks} blocks recomputed in your browser. Every hash and link matches.`);
-    else showVerdict(false, `Block ${check.blockIndex}: ${check.reason}.`, check.blockIndex);
+    if (check.ok) verdict(true, `All ${check.blocks} blocks recomputed in your browser. Every hash and link matches.`);
+    else verdict(false, `Block ${check.blockIndex}: ${check.reason}.`, check.blockIndex);
   });
 
   el.querySelector('#verifyCanister').onclick = (e) => run(e.currentTarget, 'Asking…', async () => {
     const result = await session.backend.verifyChain(id);
-    if (result.__kind__ === 'ok') showVerdict(true, `The canister checked ${result.ok} blocks and reports the chain intact.`);
-    else {
-      const index = Number(result.err.match(/Block (\d+)/)?.[1]);
-      showVerdict(false, `The canister reports: ${result.err}`, Number.isNaN(index) ? undefined : index);
-    }
+    if (result.__kind__ === 'ok') verdict(true, `The canister checked ${result.ok} blocks and reports the chain intact.`);
+    else verdict(false, `The canister reports: ${result.err}`, failedIndexIn(result.err, 'Block'));
   });
 
   // --- Start an auction ---

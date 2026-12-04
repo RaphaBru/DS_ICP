@@ -6,6 +6,8 @@
 // Nat/Int fields are BigInt, principals are Principal objects, transferType is
 // a string, and certifier looks like { __kind__: "human", human: Principal }.
 
+import { sha256Hex } from './sha256.js';
+
 const GENESIS = 'GENESIS';
 
 function transferTypeText(t) {
@@ -15,11 +17,6 @@ function transferTypeText(t) {
 function certifierText(c) {
   const kind = c.__kind__ ?? Object.keys(c)[0];
   return kind === 'human' ? c.human.toText() : 'platform';
-}
-
-async function sha256Hex(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Same field order as the backend:

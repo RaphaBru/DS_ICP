@@ -1,3 +1,4 @@
+import { HttpAgent } from "@icp-sdk/core/agent";
 import { safeGetCanisterEnv } from "@icp-sdk/core/agent/canister-env";
 import { createActor } from "./bindings/backend";
 
@@ -5,7 +6,7 @@ import { createActor } from "./bindings/backend";
 // responses. It contains the replica root key and any PUBLIC_* canister
 // environment variables. In dev mode the vite dev server sets the same cookie
 // via Set-Cookie header (see vite.config.js).
-const canisterEnv = safeGetCanisterEnv();
+export const canisterEnv = safeGetCanisterEnv();
 
 // Resolve canister ID from the ic_env cookie (icp-cli + dev server).
 const canisterId = canisterEnv?.["PUBLIC_CANISTER_ID:backend"];
@@ -16,17 +17,18 @@ if (!canisterId) {
   );
 }
 
-// Create a backend connection using the supplied identity.
-// If no identity is supplied, calls are anonymous.
-export function createBackend(identity) {
-  return createActor(canisterId, {
-    agentOptions: {
-      host: window.location.origin,
-      rootKey: canisterEnv?.IC_ROOT_KEY,
-      identity: identity,
-    },
+// An agent signs calls with `identity` (anonymous if none is given). Share one
+// agent between canisters: each agent fetches the subnet's keys once to verify
+// query responses, so a second agent would repeat that request.
+export function createAgent(identity) {
+  return HttpAgent.createSync({
+    host: window.location.origin,
+    rootKey: canisterEnv?.IC_ROOT_KEY,
+    identity,
   });
 }
 
-// Default anonymous backend connection
-export const backend = createBackend();
+// Create a backend connection using the supplied agent (see createAgent).
+export function createBackend(agent = createAgent()) {
+  return createActor(canisterId, { agent });
+}

@@ -1,6 +1,6 @@
-import { html, render, unwrap, run, toast, lot, chf, countdown, fmtClock, fmtDateTime, shortHash, toDate } from '../ui.js';
+import { html, render, unwrap, run, toast, lot, chf, countdown, fmtClock, fmtDateTime, shortHash, toDate, every } from '../ui.js';
 import { session, demoUser } from '../session.js';
-import { artImage, who, statePill, priceLine, emptyState, STATE_LABEL } from '../components.js';
+import { artImage, who, statePill, priceLine, emptyState, STATE_LABEL, showVerdict, failedIndexIn } from '../components.js';
 import { verifyBidLog } from '../verifyBidLog.js';
 import { icons } from '../icons.js';
 
@@ -16,12 +16,13 @@ export async function auctionView(el, idParam) {
     return;
   }
 
-  const [art, myId] = await Promise.all([
+  const [art, myId, firstBids] = await Promise.all([
     session.backend.getArtwork(first.artworkId),
     session.principal ? session.auction.myBidderId(id) : null,
+    session.auction.getBids(id),
   ]);
   let auction = first;
-  let bids = await session.auction.getBids(id);
+  let bids = firstBids;
   let myBidderId = myId;
   let revealed = null; // pseudonym -> principal, once the certifier asks
 
@@ -168,12 +169,14 @@ export async function auctionView(el, idParam) {
   const sig = () => `${auction.state}|${auction.bidCount}|${auction.endTime}|${auction.blockIndex ?? ''}`;
   signature = sig();
 
+  // Polls only the auction itself; the bid log is fetched again only when the
+  // bid count says it has grown, so a quiet auction costs one query per poll.
   async function refresh(force = false) {
-    const [a, b] = await Promise.all([session.auction.getAuction(id), session.auction.getBids(id)]);
+    const a = await session.auction.getAuction(id);
     if (!a || !el.isConnected) return;
     const previousCount = auction.bidCount;
+    if (force || a.bidCount !== BigInt(bids.length)) bids = await session.auction.getBids(id);
     auction = a;
-    bids = b;
     if (force || sig() !== signature) {
       signature = sig();
       const typing = document.activeElement?.id === 'amount';
@@ -191,21 +194,13 @@ export async function auctionView(el, idParam) {
     if (left) span.textContent = left;
     else drawPanel(); // switch to the "time is up" view
   }, 1000);
-  const poll = setInterval(() => { refresh().catch(() => {}); }, POLL_MS);
+  const stopPolling = every(POLL_MS, () => refresh());
 
   // --- Verification and reveal ---
 
   const status = el.querySelector('#verifyStatus');
-  const verdict = (ok, message, failedIndex) => {
-    status.hidden = false;
-    status.className = `verify-status ${ok ? 'is-ok' : 'is-bad'}`;
-    render(status, html`${ok ? icons.check : icons.cross}<span>${message}</span>`);
-    log.querySelectorAll('tr[data-index]').forEach((tr) => {
-      const i = Number(tr.dataset.index);
-      tr.classList.toggle('is-verified', ok || (failedIndex !== undefined && i < failedIndex));
-      tr.classList.toggle('is-broken', !ok && i === failedIndex);
-    });
-  };
+  const verdict = (ok, message, failedIndex) =>
+    showVerdict(status, log.querySelectorAll('tr[data-index]'), ok, message, failedIndex);
 
   el.querySelector('#verifyBrowser').onclick = (e) => run(e.currentTarget, 'Checking…', async () => {
     bids = await session.auction.getBids(id);
@@ -220,7 +215,7 @@ export async function auctionView(el, idParam) {
   el.querySelector('#verifyCanister').onclick = (e) => run(e.currentTarget, 'Asking…', async () => {
     const result = await session.auction.verifyBidLog(id);
     if (result.__kind__ === 'ok') verdict(true, `The canister checked ${result.ok} bids and reports the log intact.`);
-    else verdict(false, `The canister reports: ${result.err}`, Number(result.err.match(/Bid (\d+)/)?.[1]));
+    else verdict(false, `The canister reports: ${result.err}`, failedIndexIn(result.err, 'Bid'));
   });
 
   const reveal = el.querySelector('#reveal');
@@ -231,7 +226,7 @@ export async function auctionView(el, idParam) {
     toast(pairs.length ? `Revealed ${pairs.length} ${pairs.length === 1 ? 'bidder' : 'bidders'}` : 'No bidders yet');
   });
 
-  return () => { clearInterval(tick); clearInterval(poll); };
+  return () => { clearInterval(tick); stopPolling(); };
 }
 
 function outcome(a, art) {

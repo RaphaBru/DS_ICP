@@ -2,12 +2,9 @@
 // result doesn't just trust the Auction canister's own answer.
 // Must stay in sync with bidHash and verifyBidLog in auction/main.mo.
 
-const GENESIS = 'GENESIS';
+import { sha256Hex } from './sha256.js';
 
-async function sha256Hex(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-}
+const GENESIS = 'GENESIS';
 
 // Same field order as the canister: auctionId|index|bidderId|amount|timestamp|previousHash
 export function bidHashInput(auctionId, bid) {

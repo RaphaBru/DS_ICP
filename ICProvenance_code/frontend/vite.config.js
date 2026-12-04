@@ -14,10 +14,25 @@ export default defineConfig(({ command }) => {
     })
   );
 
+  const build = {
+    // Modern browsers only: class fields and other ES2022 syntax ship as-is
+    // instead of being rewritten into larger helper code.
+    target: "es2022",
+    rollupOptions: {
+      output: {
+        // Libraries in their own file: they change far less often than the app,
+        // so after an app update browsers keep the (much larger) cached vendor file.
+        manualChunks(id) {
+          if (id.includes("node_modules") && !id.endsWith(".css")) return "vendor";
+        },
+      },
+    },
+  };
+
   // If we're only building this is enough: in production the asset canister
   // sets the ic_env cookie itself.
   if (command !== "serve") {
-    return { plugins };
+    return { plugins, build };
   }
 
   // If we're running the local npm dev server, we're going to look up the

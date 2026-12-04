@@ -1,0 +1,21 @@
+# Response headers for the asset canister, read at deploy time (Netlify syntax,
+# see https://github.com/dfinity/certified-assets/blob/main/docs/headers.md).
+# The canister adds no Cache-Control by default.
+
+# Vite puts a content hash in every file name under /assets, so these files never
+# change: browsers may keep them for a year without asking again.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The page, the image list and the demo keys must always be revalidated.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/artworks.json
+  Cache-Control: no-cache
+/identities/*
+  Cache-Control: no-cache
+
+/favicon.png
+  Cache-Control: public, max-age=86400

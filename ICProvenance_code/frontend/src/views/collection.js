@@ -1,6 +1,6 @@
 import { html, render } from '../ui.js';
 import { session } from '../session.js';
-import { artCard, auctionCard, liveByArtwork, emptyState } from '../components.js';
+import { artCard, auctionCard, liveByArtwork, currentOwner, emptyState } from '../components.js';
 
 // The works the current user owns, plus the auctions they are selling in.
 export async function collectionView(el) {
@@ -11,12 +11,15 @@ export async function collectionView(el) {
     return;
   }
 
-  const [mine, auctions, all] = await Promise.all([
-    session.backend.getMyCollection(),
-    session.auction.listAuctions(),
+  // The full list is needed anyway (titles for the auction cards), so "mine" is
+  // filtered from it rather than fetched again with getMyCollection.
+  const [all, auctions] = await Promise.all([
     session.backend.getArtworks(),
+    session.auction.listAuctions(),
   ]);
-  mine.sort((a, b) => Number(a.id - b.id));
+  const mine = all
+    .filter((a) => String(currentOwner(a)) === session.principal)
+    .sort((a, b) => Number(a.id - b.id));
   const live = liveByArtwork(auctions);
   const artById = new Map(all.map((a) => [String(a.id), a]));
   const selling = auctions
