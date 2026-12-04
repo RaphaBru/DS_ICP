@@ -13,7 +13,9 @@ export async function galleryView(el) {
   const live = liveByArtwork(auctions);
   const blocks = artworks.reduce((n, a) => n + a.history.length, 0);
 
-  render(el, html`
+  render(
+    el,
+    html`
     <section class="page-head">
       <p class="eyebrow">Catalogue</p>
       <h1>The Collection</h1>
@@ -30,15 +32,23 @@ export async function galleryView(el) {
       </label>
       <div class="segmented" role="group" aria-label="Filter">
         <button type="button" data-filter="all" aria-pressed="true">All works</button>
-        <button type="button" data-filter="live" aria-pressed="false">At auction <span class="count">${live.size}</span></button>
+        <button type="button" data-filter="live" aria-pressed="false">
+          At auction <span class="count">${live.size}</span>
+        </button>
       </div>
     </div>
 
-    ${artworks.length
-      ? html`<div class="grid" id="grid">${artworks.map((a) => artCard(a, live.get(String(a.id))))}</div>
+    ${
+      artworks.length
+        ? html`<div class="grid" id="grid">${artworks.map((a) => artCard(a, live.get(String(a.id))))}</div>
              <div id="noMatch" hidden>${emptyState('No matching works', 'Try another title or artist.')}</div>`
-      : emptyState('The ledger is empty', 'The certifier has not registered any artworks yet. Run ./scripts/seed.sh for the demo collection.')}
-  `);
+        : emptyState(
+            'The ledger is empty',
+            'The certifier has not registered any artworks yet. Run ./scripts/seed.sh for the demo collection.',
+          )
+    }
+  `,
+  );
 
   const q = el.querySelector('#q');
   let filter = 'all';
@@ -57,7 +67,8 @@ export async function galleryView(el) {
   for (const b of el.querySelectorAll('[data-filter]')) {
     b.onclick = () => {
       filter = b.dataset.filter;
-      for (const other of el.querySelectorAll('[data-filter]')) other.setAttribute('aria-pressed', String(other === b));
+      for (const other of el.querySelectorAll('[data-filter]'))
+        other.setAttribute('aria-pressed', String(other === b));
       apply();
     };
   }

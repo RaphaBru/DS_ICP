@@ -115,6 +115,37 @@ bid count changes.
 
 For hot reload while working on the frontend, run `npm run dev` in `frontend/` (needs the canisters deployed).
 
+### Working on the frontend
+
+Before committing, run `npm run format` in `frontend/` (Prettier; `npm run format:check` only
+reports). Lines are wrapped at 110 characters. Prettier leaves the HTML inside ``html`...` ``
+templates alone, so wrap long template lines by hand, preferably between attributes.
+
+How a page is built. Every view in `views/` exports one function `(el, ...params)` that:
+
+1. fetches what it needs through `session.backend` and `session.auction`,
+2. writes the page with ``render(el, html`...`)``; `html` escapes every value, so pass user
+   text straight in and use nested ``html`...` `` (or `raw()`) only for markup you wrote,
+3. attaches event handlers, wrapping canister calls in `run(button, 'Saving…', fn)`, which
+   disables the button and shows errors as toasts,
+4. returns a cleanup function if it starts timers (use `every()` for polling: it pauses while
+   the tab is hidden).
+
+The larger pages (`artwork.js`, `auction.js`) follow the same order inside the file: the view
+function, a `loadArtwork`/`refresh` function, (in `auction.js`) a `situation()` that turns the
+state into named flags (`canBid`, `isSeller`, ...), small `…Html()` functions that each return one part of the page,
+and `wire…()` functions that attach the handlers.
+
+To add a page:
+
+1. Create `src/views/mypage.js` exporting `async function myPageView(el, idParam)`.
+2. Add a route to `ROUTES` in `src/main.js`, for example
+   `[/^\/mypage\/(\d+)$/, myPageView, 'gallery']`. Each regex group is passed to the view as a
+   parameter, and the last item is the top-bar section to highlight.
+3. If it needs its own top-bar link, add it to the `links` list in `main.js`.
+4. Reuse `components.js` (cards, `who()`, `emptyState()`) and the classes in `styles.css`
+   (`page-head`, `panel`, `grid`, `btn`, `pill`) so it matches the other pages.
+
 ## User selection
 
 The frontend provides a landing page with four selectable demo identities:

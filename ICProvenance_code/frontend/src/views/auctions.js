@@ -23,7 +23,8 @@ export async function auctionsView(el) {
       artById.size ? null : session.backend.getArtworks(),
     ]);
     let all = artworks;
-    if (!all && list.some((a) => !artById.has(String(a.artworkId)))) all = await session.backend.getArtworks();
+    if (!all && list.some((a) => !artById.has(String(a.artworkId))))
+      all = await session.backend.getArtworks();
     for (const art of all ?? []) artById.set(String(art.id), art);
     auctions = list.sort((a, b) => Number(b.id - a.id));
   };
@@ -34,7 +35,9 @@ export async function auctionsView(el) {
     const ended = auctions.filter((a) => !isLive(a));
     const shown = tab === 'live' ? live : ended;
     const canSell = session.principal && !session.isCertifier;
-    render(el, html`
+    render(
+      el,
+      html`
       <section class="page-head">
         <p class="eyebrow">Marketplace</p>
         <h1>Auctions</h1>
@@ -46,19 +49,29 @@ export async function auctionsView(el) {
 
       <div class="toolbar">
         <div class="segmented" role="group" aria-label="Show">
-          <button type="button" data-tab="live" aria-pressed="${tab === 'live'}">Live <span class="count">${live.length}</span></button>
-          <button type="button" data-tab="ended" aria-pressed="${tab === 'ended'}">Ended <span class="count">${ended.length}</span></button>
+          <button type="button" data-tab="live" aria-pressed="${tab === 'live'}">
+            Live <span class="count">${live.length}</span>
+          </button>
+          <button type="button" data-tab="ended" aria-pressed="${tab === 'ended'}">
+            Ended <span class="count">${ended.length}</span>
+          </button>
         </div>
         ${canSell && html`<a class="btn btn-ghost" href="#/collection">Sell one of your works</a>`}
       </div>
 
-      ${shown.length
-        ? html`<div class="grid">${shown.map((a) => auctionCard(a, artById.get(String(a.artworkId))))}</div>`
-        : tab === 'live'
-          ? emptyState('No live auctions', 'When an owner puts a work up for sale, it shows up here.',
-            canSell ? html`<a class="btn" href="#/collection">Sell one of your works</a>` : '')
-          : emptyState('No finished auctions yet', 'Sold, unsold and withdrawn auctions are listed here.')}
-    `);
+      ${
+        shown.length
+          ? html`<div class="grid">${shown.map((a) => auctionCard(a, artById.get(String(a.artworkId))))}</div>`
+          : tab === 'live'
+            ? emptyState(
+                'No live auctions',
+                'When an owner puts a work up for sale, it shows up here.',
+                canSell ? html`<a class="btn" href="#/collection">Sell one of your works</a>` : '',
+              )
+            : emptyState('No finished auctions yet', 'Sold, unsold and withdrawn auctions are listed here.')
+      }
+    `,
+    );
   };
 
   // One listener for the tabs, which survives redraws
@@ -85,5 +98,8 @@ export async function auctionsView(el) {
     if (el.isConnected && signatureOf(auctions) !== shownSignature) draw();
   });
 
-  return () => { clearInterval(tick); stopRefresh(); };
+  return () => {
+    clearInterval(tick);
+    stopRefresh();
+  };
 }

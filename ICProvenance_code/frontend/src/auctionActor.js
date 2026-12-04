@@ -1,9 +1,9 @@
-import { createActor } from "./bindings/auction";
-import { canisterEnv, createAgent } from "./actor.js";
+import { createActor } from './bindings/auction';
+import { canisterEnv, createAgent } from './actor.js';
 
 // Connection to the Auction canister, built the same way as actor.js.
 // Needs the auction bindings and PUBLIC_CANISTER_ID:auction (see vite.config.js).
-const canisterId = canisterEnv?.["PUBLIC_CANISTER_ID:auction"];
+const canisterId = canisterEnv?.['PUBLIC_CANISTER_ID:auction'];
 
 if (!canisterId) {
   throw new Error("Canister ID for 'auction' not found. Run 'icp deploy' first.");

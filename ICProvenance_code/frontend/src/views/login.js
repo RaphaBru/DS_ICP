@@ -11,7 +11,9 @@ const ROLE = {
 
 // Landing page: pick one of the local demo identities, or browse read-only.
 export function loginView(el, onDone) {
-  render(el, html`<div class="login">
+  render(
+    el,
+    html`<div class="login">
     <div class="login-panel">
       <p class="eyebrow on-dark">Provenance ledger · Internet Computer</p>
       <h1 class="wordmark">ICProvenance</h1>
@@ -22,23 +24,29 @@ export function loginView(el, onDone) {
 
       <h2 class="login-heading">Continue as</h2>
       <div class="identity-grid">
-        ${DEMO_USERS.map((u) => html`
+        ${DEMO_USERS.map(
+          (u) => html`
           <button class="identity" type="button" data-user="${u.key}" ${u.missing ? html`disabled` : ''}>
             <span class="identity-icon">${u.key === 'certifier' ? icons.stamp : icons.user}</span>
             <span class="identity-name">${u.label}</span>
             <span class="identity-role">${ROLE[u.key]}</span>
             <code class="identity-id">${u.missing ? 'PEM file missing' : shortPrincipal(u.principal)}</code>
-          </button>`)}
+          </button>`,
+        )}
       </div>
       <button class="btn btn-link on-dark" type="button" id="guest">Browse as a guest (read-only)</button>
 
       <p class="login-note">
         Local demo identities: their keys are served by this page, so this is a user picker,
         not a login. The canisters still check every call against the caller's principal.
-        ${DEMO_USERS.some((u) => u.missing) && html`<br>Run <code>./scripts/setup-identities.sh</code> and redeploy to create the missing PEM files.`}
+        ${
+          DEMO_USERS.some((u) => u.missing) &&
+          html`<br />Run <code>./scripts/setup-identities.sh</code> and redeploy to create the missing PEM files.`
+        }
       </p>
     </div>
-  </div>`);
+  </div>`,
+  );
 
   for (const button of el.querySelectorAll('[data-user]')) {
     button.onclick = () => {

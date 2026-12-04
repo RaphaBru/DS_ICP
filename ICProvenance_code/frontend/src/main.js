@@ -71,12 +71,17 @@ async function route() {
   } catch (e) {
     if (token !== navToken) return;
     console.error(e);
-    render(app, html`<div class="page"><div class="empty">
+    render(
+      app,
+      html`<div class="page"><div class="empty">
       <h3>Something went wrong</h3>
       <p>${errorText(e)}</p>
-      <p class="muted">Is the local network running? Try <code>icp network start -d</code> and <code>icp deploy</code>.</p>
+      <p class="muted">
+        Is the local network running? Try <code>icp network start -d</code> and <code>icp deploy</code>.
+      </p>
       <a class="btn" href="#/">Back to the collection</a>
-    </div></div>`);
+    </div></div>`,
+    );
   }
   window.scrollTo(0, 0);
 }
@@ -92,15 +97,22 @@ function renderChrome(visible) {
     ['#/auctions', 'auctions', 'Auctions'],
     session.isCertifier && ['#/certifier', 'certifier', 'Certifier desk'],
   ].filter(Boolean);
-  render(document.getElementById('nav'), html`${links.map(([href, section, label]) =>
-    html`<a href="${href}" data-section="${section}">${label}</a>`)}`);
+  render(
+    document.getElementById('nav'),
+    html`${links.map(
+      ([href, section, label]) => html`<a href="${href}" data-section="${section}">${label}</a>`,
+    )}`,
+  );
 
-  render(document.getElementById('me'), html`
+  render(
+    document.getElementById('me'),
+    html`
     <div class="me-who">
       <span class="me-label">${session.isCertifier ? icons.stamp : icons.user}${session.label}</span>
       ${session.principal ? who(session.principal) : html`<span class="muted small">read-only</span>`}
     </div>
-    <button class="btn btn-ghost btn-small" id="switchUser" type="button">Switch user</button>`);
+    <button class="btn btn-ghost btn-small" id="switchUser" type="button">Switch user</button>`,
+  );
   document.getElementById('switchUser').onclick = () => {
     signOut();
     location.hash = '#/';
@@ -139,11 +151,16 @@ window.addEventListener('hashchange', route);
     await Promise.all([initSession(), loadCatalog()]);
   } catch (e) {
     console.error(e);
-    render(app, html`<div class="page"><div class="empty">
+    render(
+      app,
+      html`<div class="page"><div class="empty">
       <h3>Cannot reach the canisters</h3>
       <p>${errorText(e)}</p>
-      <p class="muted">Start the local network and deploy: <code>icp network start -d</code>, then <code>icp deploy</code>.</p>
-    </div></div>`);
+      <p class="muted">
+        Start the local network and deploy: <code>icp network start -d</code>, then <code>icp deploy</code>.
+      </p>
+    </div></div>`,
+    );
     return;
   }
   route();

@@ -19,7 +19,11 @@ const identities = new Map(); // key -> identity
 const byPrincipal = new Map(); // principal text -> demo user
 const connections = new Map(); // key -> { backend, auction }, one shared agent each
 
-// The current user. `key` is null for a guest (anonymous calls).
+/**
+ * The signed-in user and their canister connections. Views read it directly;
+ * only the functions in this file change it.
+ * `key` is null for a guest, whose calls are anonymous.
+ */
 export const session = {
   key: null,
   label: 'Guest',
@@ -39,22 +43,26 @@ function connect(key) {
   Object.assign(session, connections.get(key));
 }
 
-// Loads the demo identities, restores the saved user, then asks the backend for the
-// certifier through that user's agent (so no extra agent is created on page load).
-// Missing PEM files are tolerated: that user is then shown as unavailable.
+/**
+ * Loads the demo identities, restores the saved user, then asks the backend
+ * for the certifier through that user's agent (so page load creates no extra
+ * agent). Missing PEM files are tolerated: that user is shown as unavailable.
+ */
 export async function initSession() {
-  await Promise.all(DEMO_USERS.map(async (user) => {
-    try {
-      const response = await fetch(`/identities/${user.key}.pem`, { cache: 'no-cache' });
-      if (!response.ok) throw new Error('missing');
-      const identity = identityFromPem(await response.text());
-      identities.set(user.key, identity);
-      user.principal = identity.getPrincipal().toText();
-      byPrincipal.set(user.principal, user);
-    } catch {
-      user.missing = true;
-    }
-  }));
+  await Promise.all(
+    DEMO_USERS.map(async (user) => {
+      try {
+        const response = await fetch(`/identities/${user.key}.pem`, { cache: 'no-cache' });
+        if (!response.ok) throw new Error('missing');
+        const identity = identityFromPem(await response.text());
+        identities.set(user.key, identity);
+        user.principal = identity.getPrincipal().toText();
+        byPrincipal.set(user.principal, user);
+      } catch {
+        user.missing = true;
+      }
+    }),
+  );
 
   const saved = sessionStorage.getItem(STORAGE_KEY);
   if (saved && identities.has(saved)) signIn(saved);
@@ -64,6 +72,11 @@ export async function initSession() {
   session.isCertifier = session.principal === session.certifier;
 }
 
+/**
+ * Switches to one of DEMO_USERS and remembers the choice for this tab.
+ * @param {string} key  "user1", "user2", "user3" or "certifier"
+ * @throws if that user's PEM file was missing
+ */
 export function signIn(key) {
   const user = DEMO_USERS.find((u) => u.key === key);
   if (!identities.has(key) || !user) throw new Error(`Identity ${key} is not available`);
@@ -75,7 +88,10 @@ export function signIn(key) {
   sessionStorage.setItem(STORAGE_KEY, key);
 }
 
-// `remember` is false while nobody has chosen yet (the login page is showing).
+/**
+ * Switches to anonymous, read-only calls.
+ * @param {boolean} [remember]  false while nobody has chosen yet (the login page is showing)
+ */
 export function signInAsGuest(remember = true) {
   connect(GUEST);
   session.key = null;
@@ -89,8 +105,14 @@ export function signOut() {
   sessionStorage.removeItem(STORAGE_KEY);
 }
 
-// Has the visitor picked a user (or chosen to browse as a guest)?
+/**
+ * Has the visitor picked a user, or chosen to browse as a guest?
+ * @returns {boolean}
+ */
 export const hasChosen = () => sessionStorage.getItem(STORAGE_KEY) !== null;
 
-// The demo label ("User 2") for a principal, if it is one of the local identities.
+/**
+ * The demo user for a principal, if it is one of the local identities.
+ * @returns {{ key: string, label: string, principal: string } | undefined}
+ */
 export const demoUser = (principal) => byPrincipal.get(String(principal));

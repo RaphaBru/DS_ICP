@@ -12,8 +12,8 @@ import { sha256 } from '@noble/hashes/sha2';
 // DER prefix of a SubjectPublicKeyInfo for an uncompressed secp256k1 key:
 // SEQUENCE { SEQUENCE { OID ecPublicKey, OID secp256k1 }, BIT STRING (65 bytes) }
 const SPKI_PREFIX = Uint8Array.from([
-  0x30, 0x56, 0x30, 0x10, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01,
-  0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x0a, 0x03, 0x42, 0x00,
+  0x30, 0x56, 0x30, 0x10, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x05, 0x2b, 0x81, 0x04,
+  0x00, 0x0a, 0x03, 0x42, 0x00,
 ]);
 const SECP256K1_OID = [0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x0a];
 
@@ -24,8 +24,12 @@ class PublicKey {
     this.derKey.set(SPKI_PREFIX);
     this.derKey.set(raw, SPKI_PREFIX.length);
   }
-  toDer() { return this.derKey; }
-  toRaw() { return this.rawKey; }
+  toDer() {
+    return this.derKey;
+  }
+  toRaw() {
+    return this.rawKey;
+  }
 }
 
 class Secp256k1Identity extends SignIdentity {
@@ -53,7 +57,14 @@ export function identityFromPem(pem) {
   const body = pem.replace(/-----(BEGIN|END) EC PRIVATE KEY-----/g, '').replace(/\s+/g, '');
   const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
   // SEQUENCE { INTEGER 1, OCTET STRING (32 bytes) ... }
-  if (der[0] !== 0x30 || der[2] !== 0x02 || der[3] !== 0x01 || der[4] !== 0x01 || der[5] !== 0x04 || der[6] !== 0x20) {
+  if (
+    der[0] !== 0x30 ||
+    der[2] !== 0x02 ||
+    der[3] !== 0x01 ||
+    der[4] !== 0x01 ||
+    der[5] !== 0x04 ||
+    der[6] !== 0x20
+  ) {
     throw new Error('Unsupported PEM: expected an EC private key');
   }
   const hasOid = der.some((_, i) => SECP256K1_OID.every((byte, j) => der[i + j] === byte));

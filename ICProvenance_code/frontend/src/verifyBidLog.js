@@ -21,11 +21,13 @@ export async function verifyBidLog(auctionId, bids) {
   for (let i = 0; i < bids.length; i++) {
     const bid = bids[i];
     if (BigInt(bid.index) !== BigInt(i)) return { ok: false, bidIndex: i, reason: 'wrong index' };
-    if (bid.previousHash !== previousHash) return { ok: false, bidIndex: i, reason: 'broken link to previous bid' };
+    if (bid.previousHash !== previousHash)
+      return { ok: false, bidIndex: i, reason: 'broken link to previous bid' };
     if ((await sha256Hex(bidHashInput(auctionId, bid))) !== bid.hash) {
       return { ok: false, bidIndex: i, reason: 'hash does not match bid contents' };
     }
-    if (BigInt(bid.amount) <= previousAmount) return { ok: false, bidIndex: i, reason: 'amount does not increase' };
+    if (BigInt(bid.amount) <= previousAmount)
+      return { ok: false, bidIndex: i, reason: 'amount does not increase' };
     previousHash = bid.hash;
     previousAmount = BigInt(bid.amount);
   }

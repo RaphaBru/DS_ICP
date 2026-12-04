@@ -11,7 +11,7 @@ import { sha256Hex } from './sha256.js';
 const GENESIS = 'GENESIS';
 
 function transferTypeText(t) {
-  return typeof t === 'string' ? t : ('certification' in t ? 'certification' : 'auction');
+  return typeof t === 'string' ? t : 'certification' in t ? 'certification' : 'auction';
 }
 
 function certifierText(c) {
@@ -44,7 +44,8 @@ export async function verifyChain(artwork) {
   for (let i = 0; i < artwork.history.length; i++) {
     const block = artwork.history[i];
     if (BigInt(block.index) !== BigInt(i)) return { ok: false, blockIndex: i, reason: 'wrong index' };
-    if (block.previousHash !== expectedPrev) return { ok: false, blockIndex: i, reason: 'broken link to previous block' };
+    if (block.previousHash !== expectedPrev)
+      return { ok: false, blockIndex: i, reason: 'broken link to previous block' };
     if ((await computeBlockHash(artwork.id, block)) !== block.hash) {
       return { ok: false, blockIndex: i, reason: 'hash does not match block contents' };
     }

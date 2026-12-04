@@ -1,6 +1,6 @@
-import { HttpAgent } from "@icp-sdk/core/agent";
-import { safeGetCanisterEnv } from "@icp-sdk/core/agent/canister-env";
-import { createActor } from "./bindings/backend";
+import { HttpAgent } from '@icp-sdk/core/agent';
+import { safeGetCanisterEnv } from '@icp-sdk/core/agent/canister-env';
+import { createActor } from './bindings/backend';
 
 // The ic_env cookie is set by the asset canister (SDK ≥0.30.2) on all HTML
 // responses. It contains the replica root key and any PUBLIC_* canister
@@ -9,12 +9,10 @@ import { createActor } from "./bindings/backend";
 export const canisterEnv = safeGetCanisterEnv();
 
 // Resolve canister ID from the ic_env cookie (icp-cli + dev server).
-const canisterId = canisterEnv?.["PUBLIC_CANISTER_ID:backend"];
+const canisterId = canisterEnv?.['PUBLIC_CANISTER_ID:backend'];
 
 if (!canisterId) {
-  throw new Error(
-    "Canister ID for 'backend' not found. Run 'icp deploy' first."
-  );
+  throw new Error("Canister ID for 'backend' not found. Run 'icp deploy' first.");
 }
 
 // An agent signs calls with `identity` (anonymous if none is given). Share one
