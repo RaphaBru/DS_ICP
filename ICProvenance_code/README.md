@@ -14,7 +14,7 @@ Initial files and structure from the ICP Ninja tutorial:
 ## First-time installation
 
 Before running ICProvenance for the first time, follow the installation
-instructions in [ICP Setup Guide.pdf](ICP%20Setup%20Guide.pdf),
+instructions in [ICP Setup Guide.pdf](../ICP%20Setup%20Guide.pdf),
 located in the root folder of this repository.
 
 
