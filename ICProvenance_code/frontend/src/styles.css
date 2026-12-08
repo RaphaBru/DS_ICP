@@ -137,16 +137,18 @@ code {
   font-size: 0.825rem;
 }
 
+
 /* --- Top bar ------------------------------------------------------------- */
 
 .topbar {
-  background: var(--navy);
-  color: #fff;
+  background: var(--card);
+  color: var(--ink);
   position: sticky;
   top: 0;
   z-index: 20;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--line);
 }
+
 .topbar-inner {
   max-width: var(--page);
   margin: 0 auto;
@@ -158,15 +160,16 @@ code {
 }
 
 .brand {
-  font-family: var(--serif);
-  font-weight: 900;
-  font-size: 1.6rem;
-  color: var(--gold);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
-.brand:hover {
-  color: var(--gold-soft);
+
+.brand img {
+  display: block;
+  width: 190px;
+  height: auto;
 }
 
 .nav {
@@ -174,8 +177,9 @@ code {
   gap: 4px;
   flex: 1;
 }
+
 .nav a {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--muted);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -183,13 +187,16 @@ code {
   border-radius: var(--radius);
   position: relative;
 }
+
 .nav a:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--navy);
+  background: var(--paper);
 }
+
 .nav a[aria-current] {
-  color: #fff;
+  color: var(--navy);
 }
+
 .nav a[aria-current]::after {
   content: '';
   position: absolute;
@@ -206,12 +213,14 @@ code {
   align-items: center;
   gap: 14px;
 }
+
 .me-who {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   line-height: 1.2;
 }
+
 .me-label {
   display: inline-flex;
   align-items: center;
@@ -219,19 +228,24 @@ code {
   font-weight: 600;
   font-size: 0.9rem;
 }
+
 .me .who {
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--muted);
   font-size: 0.8rem;
 }
+
 .me .who-me {
   display: none;
 }
+
 .me .copy {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
 }
+
 .me .copy:hover {
-  color: var(--gold);
+  color: var(--navy);
 }
+
 
 /* --- Page layout ---------------------------------------------------------- */
 
@@ -374,12 +388,12 @@ code {
   text-underline-offset: 3px;
 }
 .topbar .btn-ghost {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
+  color: var(--navy);
+  border-color: var(--line-strong);
 }
 .topbar .btn-ghost:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--navy);
+  color: var(--navy);
 }
 .working {
   position: relative;
@@ -1203,6 +1217,7 @@ input[name='principal'] {
   width: 100%;
 }
 
+
 /* --- Login ---------------------------------------------------------------- */
 
 .login {
@@ -1210,32 +1225,38 @@ input[name='principal'] {
   display: grid;
   place-items: center;
   padding: 32px 20px;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(235, 179, 13, 0.16), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(255, 255, 255, 0.07), transparent 60%), var(--navy);
+  background: var(--paper);
 }
+
 .login-panel {
   width: 100%;
   max-width: 760px;
-  color: #fff;
+  color: var(--ink);
   animation: fade-in 0.4s ease;
 }
+
 .wordmark {
-  font-size: clamp(3rem, 9vw, 5.5rem);
-  color: var(--gold);
   margin: 10px 0 18px;
-  line-height: 1;
 }
+
+.wordmark img {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+}
+
 .login-lede {
   font-size: 1.15rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
   max-width: 600px;
 }
+
 .login-heading {
   font: 600 0.78rem var(--sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   margin: 40px 0 14px;
 }
 
@@ -1245,6 +1266,7 @@ input[name='principal'] {
   gap: 12px;
   margin-bottom: 20px;
 }
+
 .identity {
   display: flex;
   flex-direction: column;
@@ -1254,61 +1276,64 @@ input[name='principal'] {
   padding: 18px;
   border-radius: var(--radius-lg);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-family: var(--sans);
   transition:
     background 0.15s,
     border-color 0.15s,
     transform 0.15s;
 }
+
 .identity:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: #fff;
   border-color: var(--gold);
   transform: translateY(-2px);
 }
+
 .identity:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
 .identity-icon {
-  color: var(--gold);
+  color: var(--gold-ink);
   margin-bottom: 8px;
 }
+
 .identity-icon .icon {
   width: 26px;
   height: 26px;
 }
+
 .identity-name {
   font: 700 1.25rem var(--serif);
 }
+
 .identity-role {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--muted);
   min-height: 2.4em;
 }
+
 .identity-id {
   font-size: 0.75rem;
-  color: var(--gold-soft);
+  color: var(--gold-ink);
   margin-top: 6px;
 }
-.btn-link.on-dark {
-  color: rgba(255, 255, 255, 0.85);
-}
-.btn-link.on-dark:hover {
-  color: var(--gold);
-}
+
 .login-note {
   margin-top: 36px;
   padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--line);
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
   max-width: 640px;
 }
+
 .login-note code {
-  color: var(--gold-soft);
+  color: var(--ink);
 }
 
 /* --- Empty, loading, toasts ----------------------------------------------- */

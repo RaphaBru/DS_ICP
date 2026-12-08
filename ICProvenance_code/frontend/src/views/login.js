@@ -1,3 +1,4 @@
+
 import { html, render, shortPrincipal, toast, errorText } from '../ui.js';
 import { DEMO_USERS, signIn, signInAsGuest } from '../session.js';
 import { icons } from '../icons.js';
@@ -15,8 +16,10 @@ export function loginView(el, onDone) {
     el,
     html`<div class="login">
     <div class="login-panel">
-      <p class="eyebrow on-dark">Provenance ledger · Internet Computer</p>
-      <h1 class="wordmark">ICProvenance</h1>
+      <p class="eyebrow">Provenance ledger · Internet Computer</p>
+      <h1 class="wordmark">
+        <img src="/ICProvenance_logo.png" alt="ICProvenance">
+      </h1>
       <p class="login-lede">
         Every artwork carries a chain of ownership blocks, each sealed with the hash
         of the one before it. Anyone can check the chain, and nobody can quietly rewrite it.
@@ -34,7 +37,7 @@ export function loginView(el, onDone) {
           </button>`,
         )}
       </div>
-      <button class="btn btn-link on-dark" type="button" id="guest">Browse as a guest (read-only)</button>
+      <button class="btn btn-link" type="button" id="guest">Browse as a guest (read-only)</button>
 
       <p class="login-note">
         Local demo identities: their keys are served by this page, so this is a user picker,

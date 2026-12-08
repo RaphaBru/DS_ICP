@@ -77,10 +77,12 @@ document.addEventListener(
 
 // --- People ----------------------------------------------------------------
 
+
 /**
- * A principal as the current user should see it: "You", the demo label
- * ("User 2") for local identities, a registered name when the certifier
- * can read it (pass it as `name`), and always the shortened principal with a copy button.
+ * Displays a principal with a copy button.
+ * Collectors' demo labels and registered names are only visible
+ * to the certifier. Users can recognize their own principal as "You".
+ * The certifier's role is publicly visible.
  * @param {import('@icp-sdk/core/principal').Principal | string} principal
  * @param {{ name?: string }} [options]
  * @returns {Raw}
@@ -90,13 +92,16 @@ export function who(principal, { name } = {}) {
   const text = String(principal);
   const demo = demoUser(text);
   const isMe = text === session.principal;
+  const showLabel = demo && (session.isCertifier || demo.key === 'certifier');
+
   return html`<span class="who" title="${text}">
-    ${isMe ? html`<span class="who-me">You</span>` : demo && html`<span class="who-demo">${demo.label}</span>`}
-    ${name && html`<span class="who-name">${name}</span>`}
+    ${isMe ? html`<span class="who-me">You</span>` : showLabel && html`<span class="who-demo">${demo.label}</span>`}
+    ${session.isCertifier && name && html`<span class="who-name">${name}</span>`}
     <code class="who-id">${shortPrincipal(text)}</code><button
       class="copy" type="button" data-copy="${text}" aria-label="Copy principal">${icons.copy}</button>
   </span>`;
 }
+
 
 /**
  * The owner in the artwork's latest provenance block.
